@@ -152,7 +152,11 @@ export async function askInbox(
   return callAi(ASK_INBOX_PROMPT, userContent);
 }
 
-const VALID_CATEGORIES = new Set(["Primary", "Updates", "Promotions", "Social", "Newsletters"]);
+const VALID_CATEGORIES = new Set([
+  "Primary", "LifeLogistics", "School", "TechDev", "Financials",
+  "DevOps", "PoliticalTrash", "Marketing", "Newsletters",
+  "Unsubscribe", "SpamProbable", "SpamDefinitely",
+]);
 
 export async function categorizeThreads(
   threads: { id: string; subject: string; snippet: string; fromAddress: string }[],
