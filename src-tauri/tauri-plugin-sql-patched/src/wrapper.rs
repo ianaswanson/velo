@@ -95,7 +95,9 @@ impl DbPool {
                 let opts = conn_url.parse::<SqliteConnectOptions>()?
                     .journal_mode(SqliteJournalMode::Wal)
                     .busy_timeout(Duration::from_secs(5));
-                Ok(Self::Sqlite(SqlitePoolOptions::new().connect_with(opts).await?))
+                // max_connections=1 serializes all DB access through a single connection,
+                // ensuring BEGIN/INSERT/COMMIT in withTransaction always use the same conn.
+                Ok(Self::Sqlite(SqlitePoolOptions::new().max_connections(1).connect_with(opts).await?))
             }
             #[cfg(feature = "mysql")]
             "mysql" => {

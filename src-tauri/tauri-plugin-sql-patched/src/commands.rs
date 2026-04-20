@@ -16,6 +16,15 @@ pub(crate) async fn load<R: Runtime>(
     migrations: State<'_, Migrations>,
     db: String,
 ) -> Result<String, crate::Error> {
+    // If the pool was already created by preload, reuse it instead of creating
+    // a second pool. Two pools open on the same SQLite file causes SQLITE_BUSY.
+    {
+        let instances = db_instances.0.read().await;
+        if instances.contains_key(&db) {
+            return Ok(db);
+        }
+    }
+
     let pool = DbPool::connect(&db, &app).await?;
 
     if let Some(migrations) = migrations.0.lock().await.remove(&db) {
