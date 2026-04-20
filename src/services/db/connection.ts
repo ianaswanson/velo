@@ -5,10 +5,6 @@ let db: Database | null = null;
 export async function getDb(): Promise<Database> {
   if (!db) {
     db = await Database.load("sqlite:velo.db");
-    // WAL mode allows concurrent reads during writes; busy_timeout retries
-    // instead of failing immediately with SQLITE_BUSY (code 5).
-    await db.execute("PRAGMA journal_mode=WAL", []);
-    await db.execute("PRAGMA busy_timeout=5000", []);
   }
   return db;
 }
